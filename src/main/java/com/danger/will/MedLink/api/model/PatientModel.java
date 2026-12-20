@@ -16,4 +16,5 @@ public class PatientModel {
 
     private String gender;
     private String contactNumber;
+    private long healthcare_center_id;
 }

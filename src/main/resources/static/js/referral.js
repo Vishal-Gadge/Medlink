@@ -1,7 +1,6 @@
-import { isValidName } from "./utility.js";
 const baseUrl = "/api/referral";
 
-//adding referral to database
+//adding referral
 const addBtn = document.querySelector("#addBtn");
 let addRes = document.querySelector("#addRes");
 
@@ -15,18 +14,13 @@ addBtn.addEventListener("click" , async (evt)=>{
         referringDoctorId : document.querySelector("#refDrId").value,
         receivingDoctorId : document.querySelector("#recDrId").value,
         diagnosis : document.querySelector("#diagnosis").value,
-        status : document.querySelector("#status").value
     }
 
-    if(!referral.diagnosis.trim() || !referral.status.trim() || !referral.patientId || !referral.healthcareCenterId || 
+    if(!referral.diagnosis.trim() || !referral.patientId || !referral.healthcareCenterId || 
                                      !referral.referringDoctorId || !referral.receivingDoctorId){
-        addRes.innerHTML = `<h2 class="failure">HealthcareCenter cannot be added as fields are empty</h2>`;
-        return;
-    }else if(referral.diagnosis / 1){
-        addRes.innerHTML = `<h2 class="failure">Diagnosis should not contain numbers</h2>`;
+        addRes.innerHTML = `<h2 class="failure">Referral cannot be added as fields are empty</h2>`;
         return;
     }
-
 
     let response = await fetch(baseUrl+"/add" , {
         method:"POST", 
@@ -35,10 +29,11 @@ addBtn.addEventListener("click" , async (evt)=>{
     })
 
     if(!response.ok){
-        addRes.innerHTML = `<h2 class="failure">Error has occurred with status code: ${response.status}</h2>`;
+        addRes.innerHTML = `<h2 class="failure">Referral was not added, kindly check details</h2>`;
         return;
     }
-    addRes.innerHTML = `<h2 class="success">Referral has been added of Patient Id: ${referral.patientId}</h2>`;
+    const result = await response.json();
+    addRes.innerHTML = `<h2 class="success">Referral has been added with id: ${result}</h2>`;
 })
 }
 
@@ -117,8 +112,7 @@ if(getIdBtn != null){
                 let result = await response.json();
 
                 if(!response.ok){
-                    getRes.innerHTML = `<h3 class="failure">Error occured with status code: ${response.status} 
-                                        or id was not found</h3>`;
+                    getRes.innerHTML = `<h3 class="failure">Referral was not found</h3>`;
                     return;
                 }
 
@@ -166,13 +160,12 @@ if(validateBtn != null){
     validateBtn.addEventListener("click" , async (evt) => {
         evt.preventDefault();
 
-        const patId = document.querySelector("#updatePatientId").value;
         const refId = document.querySelector("#updateReferralId").value;
         const updateContainer = document.querySelector("#updateReferralContainer");
         const updateRes = document.querySelector("#updateRes");
 
         //if input empty
-        if(!patId || !refId){
+        if(!refId){
             updateRes.innerHTML = `<h2 class="failure">Cannot Update Referral without entering Credentials</h2>`;
             return;
         }
@@ -182,21 +175,22 @@ if(validateBtn != null){
         let result = await response.json();
 
         //if credentials dosen't match
-        if(result.id != refId || result.patientId != patId){
-            updateRes.innerHTML = `<h2 class="failure">Referral Id or Patient Id is wrong! Please try again</h2>`;
+        if(!response.ok){
+            updateRes.innerHTML = `<h2 class="failure">Referral with that id doesn't exist</h2>`;
             return;
         }
 
         //if valid credentials
-        updateContainer.innerHTML = `<h3 class="success">Now Enter Details which you want to Update for Referral Id: ${refId}</h3>`;
+        updateContainer.innerHTML = `<h3 class="success">Update for Referral status</h3>`;
         updateRes.innerHTML = `
         <form id="referralForm">
-            <input type="number" placeholder="Patient Id" id="updatePatientId"><br>
-            <input type="number" placeholder="HealthcareCenter Id" id="updateHealthcareCenterId"><br>
-            <input type="number" placeholder="Referring Doctor Id" id="upReferringDoctorId"><br>
-            <input type="number" placeholder="Receiving Doctor Id" id="upReceivingDoctorId"><br>
-            <input type="text" placeholder="Diagnosis" id="updateDiagnosis"><br>
-            <input type="text" placeholder="Status" id="updateStatus"><br>
+            <label for="status">Patient Status : </label>
+            <select name="status" id="status">
+                <option value="Approved">Approved</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Completed">Completed</option>
+                <option value="Rejected">Rejected</option>
+            </select><br>
             <button type="submit" id="addBtn">Update Referral</button>
         </form>`;
 
@@ -206,49 +200,32 @@ if(validateBtn != null){
         addBtn.addEventListener("click" , async (evt) => {
             evt.preventDefault();
 
-            
-            let updatedReferral = {
-                id : refId,
-                patientId : document.querySelector("#updatePatientId").value,
-                healthcareCenterId : document.querySelector("#updateHealthcareCenterId").value,
-                referringDoctorId : document.querySelector("#upReferringDoctorId").value,
-                receivingDoctorId : document.querySelector("#upReceivingDoctorId").value,
-                diagnosis : document.querySelector("#updateDiagnosis").value,
-                status : document.querySelector("#updateStatus").value
-            }
-
+            const status = document.getElementById('status').value;
             const finalMsg = document.querySelector("#finalMsg");
 
             //checking if null
-            if(!updatedReferral.patientId || !updatedReferral.healthcareCenterId || !updatedReferral.referringDoctorId || 
-                !updatedReferral.receivingDoctorId || !updatedReferral.diagnosis.trim() || !updatedReferral.status.trim()){
-       
-                        finalMsg.innerHTML = `<h2 class="failure">Kindly Enter Details to update</h2>`;
-                        return;
-            }else if(referral.diagnosis / 1){
-                addRes.innerHTML = `<h2 class="failure">Diagnosis should not contain numbers</h2>`;
+            if(!status){
+                finalMsg.innerHTML = `<h2 class="failure">Kindly Enter Details to update</h2>`;
                 return;
             }
 
             //send data if all clear
-            let response = await fetch(baseUrl+`/update/${refId}` , {
+            let response = await fetch(baseUrl+`/update/${refId}/${status}` , {
                 method : "PUT" , 
-                headers : {"Content-Type":"application/json"} ,
-                body : JSON.stringify(updatedReferral)
+                headers : {"Content-Type":"application/json"}
             })
 
-            //checking if all is well sended
             //if error occured
             if(!response.ok){
-                finalMsg.innerHTML = `<h2 class="failure">Error occured with status code: ${response.status} while updating Referral!</h2>`;
+                finalMsg.innerHTML = `<h2 class="failure">Referral was not updated</h2>`;
                 return;
             }
 
             //if updated successfully
             finalMsg.innerHTML = `<h2 class="success">Referral has been updated Successfully :) </h2><br>`;
 
-            finalMsg.innerHTML += `<h3 class="success">Check out Updated Referral here: </h3> 
-                                    <a href="/html/getData/referral.html">Get Referral</a>`;
+            finalMsg.innerHTML += `<h3 class="success">Check out Updated Referral here: 
+                                    <a href="/html/getData/referral.html">Get Referral</a></h3> `;
         })
         }
     })
@@ -303,7 +280,7 @@ if(deleteReferralBtn != null){
 
         //if credentials match 
         //check confirmation
-        deleteRes.innerHTML = `<h4 class="success">Enter this text for condirmation :Delete -${result.patientId}</h4>
+        deleteRes.innerHTML = `<h4 class="success">Enter this text for confirmation :Delete -${result.patientId}</h4>
                                <input type="text" placeholder="Enter the confirmation text" id="confirmation"><br>
                                <button type="submit" id="confirmBtn">Confirm</button>`;
 
@@ -333,8 +310,7 @@ if(deleteReferralBtn != null){
 
                 //if error occurs
                 if(!response.ok){
-                    finalMsg.innerHTML = `<h2 class="failure">Error occured during deletion with status code: ${response.status}<br>
-                                    The Referral you are trying to delete is being used by patients, doctors or facilities</h2>`;
+                    finalMsg.innerHTML = `<h2 class="failure">The Referral you are trying to delete is being used by patients, doctors or facilities</h2>`;
                     return;
                 }
                 

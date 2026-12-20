@@ -22,15 +22,7 @@ public class DoctorEntity {
     private String password;
     private String role;
 
-    @ManyToOne                            //many doctors one healthcareCenter
-    @JoinColumn(name = "healthcareCenter_id")     //tells ORM to create a colunm int doctorEntity table
+    @ManyToOne                                            //many doctors one healthcareCenter
+    @JoinColumn(name = "healthcareCenter_id")             //tells ORM to create a colunm in doctorEntity table
     private HealthcareCenterEntity healthcareCenter;      //every doctor object has healthcareCenter object
 }
-
-// {
-//         "name":"vishal",
-//         "username":"DangerArmy",
-//         "password":"12345",
-//         "role":"heart surgeon",
-//         "healthcareCenterId":2
-//     }

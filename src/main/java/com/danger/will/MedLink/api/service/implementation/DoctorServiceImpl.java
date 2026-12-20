@@ -3,6 +3,7 @@ package com.danger.will.MedLink.api.service.implementation;
 import java.util.ArrayList;
 import java.util.List;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
@@ -14,28 +15,24 @@ import com.danger.will.MedLink.api.repository.HealthcareCenterRepository;
 import com.danger.will.MedLink.api.service.services.DoctorService;
 
 @Service
+@RequiredArgsConstructor
 public class DoctorServiceImpl implements DoctorService{
 
-    DoctorRepository doctorRepository;
-    HealthcareCenterRepository healthcareCenterRepository;
-
-    DoctorServiceImpl(DoctorRepository doctorRepository , HealthcareCenterRepository healthcareCenterRepository){
-        this.doctorRepository = doctorRepository;
-        this.healthcareCenterRepository = healthcareCenterRepository;
-    }
+    private final DoctorRepository doctorRepository;
+    private final HealthcareCenterRepository healthcareCenterRepository;
 
     @Override
-    public DoctorModel addDoctor(DoctorModel doctorModel) {
+    public long addDoctor(DoctorModel doctorModel) {
         DoctorEntity doctorEntity = new DoctorEntity();           //instance creation
         BeanUtils.copyProperties(doctorModel, doctorEntity);      //coping properties
 
-        HealthcareCenterEntity healthcareCenterEntity = 
-            healthcareCenterRepository.findById(doctorModel.getHealthcareCenterId()).get();  //getting the healthcareCenter entity
+        HealthcareCenterEntity healthcareCenterEntity = healthcareCenterRepository.findById(doctorModel.getHealthcareCenterId())
+                        .orElseThrow(()-> new RuntimeException("Healthcare center not found"));
         
-        doctorEntity.setHealthcareCenter(healthcareCenterEntity);                 //adding healthcareCenter object at doctorEntity
+        doctorEntity.setHealthcareCenter(healthcareCenterEntity);     //adding healthcareCenter object at doctorEntity
 
-        doctorRepository.save(doctorEntity);                      //saving in database
-        return doctorModel;
+        DoctorEntity save = doctorRepository.save(doctorEntity);//saving in database
+        return save.getId();
     }
 
     @Override
@@ -72,20 +69,17 @@ public class DoctorServiceImpl implements DoctorService{
     }
 
     @Override
-    public DoctorModel updateDoctor(long id, DoctorModel doctorModel) {
-        DoctorEntity doctorEntity = 
-                doctorRepository.findById(id)
-                                .orElseThrow(()->new RuntimeException("Record not found"));
+    public void updateDoctor(long id, DoctorModel doctorModel) {
+        DoctorEntity doctorEntity = doctorRepository.findById(id)
+                        .orElseThrow(()->new RuntimeException("Record not found"));
 
         BeanUtils.copyProperties(doctorModel, doctorEntity);
 
         //manually adding healthcareCenter entity to doctor entity's healthcareCenter field as we have set it foreign key
         doctorEntity.setHealthcareCenter(healthcareCenterRepository.findById(doctorModel.getHealthcareCenterId())          
-                                                    .orElseThrow(()->new RuntimeException()));    
+                                                    .orElseThrow(()->new RuntimeException("Healthcare center was not found")));
 
         doctorRepository.save(doctorEntity);
-        
-        return doctorModel;
     }
 
     @Override

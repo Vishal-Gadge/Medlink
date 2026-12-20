@@ -1,4 +1,3 @@
-import { isValidName } from "./utility.js";
 const baseUrl = "/api/patient";
 
 //adding patient into database
@@ -13,28 +12,28 @@ btn.addEventListener("click"  , async (evt) => {
         username:document.querySelector("#username").value,
         dateOfBirth:document.querySelector("#dateOfBirth").value,
         gender:document.querySelector("#gender").value,
-        contactNumber:document.querySelector("#contactNumber").value
+        contactNumber:document.querySelector("#contactNumber").value,
+        healthcare_center_id:document.querySelector("#healthCareCenterId").value
     }
 
-    if(!patient.username.trim() || !patient.dateOfBirth || !patient.gender.trim() || !patient.contactNumber.trim()){
+    if(!patient.username.trim() || !patient.dateOfBirth || !patient.gender.trim() 
+        || !patient.contactNumber.trim() || !patient.healthcare_center_id.trim()){
         res.innerHTML = `<h2 class="failure">Patient cannot be added as fields are empty</h2>`;
         return;
     }
 
     let response = await fetch(baseUrl+"/add",{
         method:"POST",     
-        headers:{
-            "Content-Type":"application/json"
-        },
+        headers:{"Content-Type":"application/json"},
         body:JSON.stringify(patient)
     })
 
     let result = await response.json();
 
     if(!response.ok){
-        res.innerHTML = `<h2 class="failure">Patient was not added due to error</h2>`;
+        res.innerHTML = `<h2 class="failure">Patient was not added, kindly check details</h2>`;
     }else{
-        res.innerHTML = `<h2 class="success">Patient of name: ${patient.username} has been added</h2>`;
+        res.innerHTML = `<h2 class="success">Patient has been added with id: ${result}</h2>`;
     }
 })
 }
@@ -62,6 +61,7 @@ getAllBtn.addEventListener("click", async(evt) => {
                             <th>Date of Birth</th>
                             <th>Gender</th>
                             <th>Contact Number</th>
+                            <th>HealthCare Center Id<th>
                         </tr>`
 
     result.forEach(element => {        
@@ -71,6 +71,7 @@ getAllBtn.addEventListener("click", async(evt) => {
                                 <td>${element.dateOfBirth}</td>
                                 <td>${element.gender}</td>
                                 <td>${element.contactNumber}</td>
+                                <td>${element.healthcare_center_id}</td>
                             </tr>`
     });
 })
@@ -83,7 +84,7 @@ if(getIdBtn != null){
         evt.preventDefault();
         
         const container = document.querySelector("#getContainer");
-        container.innerHTML = `<input type="number" placeholder="Enter Patient Id" id="drId" 
+        container.innerHTML = `<input type="number" placeholder="Enter Patient Id" id="pId" 
                                         style : {padding:5px}> <br> <br>              
                                 <button id="getPatientBtn">Search</button>`;
 
@@ -92,20 +93,19 @@ if(getIdBtn != null){
             getPatientBtn.addEventListener("click" , async (evt) => {
                 evt.preventDefault();
 
-                let drId = document.querySelector("#drId").value;
+                let pId = document.querySelector("#pId").value;
                 let getRes = document.querySelector("#getRes");
 
-                if(!drId){
+                if(!pId){
                     getRes.innerHTML = `<h2 class="failure">Kindly Enter Id first</h2>`;
                     return;
                 }
 
-                let response = await fetch(baseUrl + `/${drId}`);
+                let response = await fetch(baseUrl + `/${pId}`);
                 let result = await response.json();
 
                 if(!response.ok){
-                    getRes.innerHTML = `<h3 class="failure">Error occured with status code: ${response.status} 
-                                        or id was not found</h3>`;
+                    getRes.innerHTML = `<h3 class="failure">Patient was not found</h3>`;
                     return;
                 }
 
@@ -116,6 +116,7 @@ if(getIdBtn != null){
                                         <th>Date of Birth</th>
                                         <th>Gender</th>
                                         <th>Contact Number</th>
+                                        <th>HealthCare Center Id<th>
                                     </tr>
                                     <tr>
                                         <td>${result.id}</td>
@@ -123,6 +124,7 @@ if(getIdBtn != null){
                                         <td>${result.dateOfBirth}</td>
                                         <td>${result.gender}</td>
                                         <td>${result.contactNumber}</td>
+                                        <td>${result.healthcare_center_id}</td>
                                     </tr>
                             </table>`;              
             })
@@ -183,6 +185,7 @@ if(validateBtn != null){
             </select><br>
 
             <input type="number" placeholder="Contact Number" id="contactNo"><br>
+            <input type="number" placeholder="HealthCare Center id" id="healthCareCenterId"><br>
             <button type="submit" id="addBtn">Update Patient</button>
         </form>`;
 
@@ -198,14 +201,15 @@ if(validateBtn != null){
                 username : document.querySelector("#name").value,
                 dateOfBirth : document.querySelector("#dob").value,
                 gender : document.querySelector("#gender").value,
-                contactNumber : document.querySelector("#contactNo").value
+                contactNumber : document.querySelector("#contactNo").value,
+                healthcare_center_id:document.querySelector("#healthCareCenterId").value
             }
 
             const finalMsg = document.querySelector("#finalMsg");
 
             //checking if null
-            if(!updatedPatient.username.trim() || !updatedPatient.dateOfBirth || 
-                !updatedPatient.gender.trim() || !updatedPatient.contactNumber){
+            if(!updatedPatient.username.trim() || !updatedPatient.dateOfBirth || !updatedPatient.gender.trim() 
+                || !updatedPatient.contactNumber.trim() || !updatedPatient.healthcare_center_id.trim()){
        
                         finalMsg.innerHTML = `<h2 class="failure">Kindly Enter Details to update</h2>`;
                         return;
@@ -221,15 +225,15 @@ if(validateBtn != null){
             //checking if all is well sended
             //if error occured
             if(!response.ok){
-                finalMsg.innerHTML = `<h2 class="failure">Error occured with status code: ${response.status} while updating Patient!</h2>`;
+                finalMsg.innerHTML = `<h2 class="failure">Patient info was not updated</h2>`;
                 return;
             }
 
             //if updated successfully
             finalMsg.innerHTML = `<h2 class="success">Patient has been updated Successfully :) </h2><br>`;
 
-            finalMsg.innerHTML += `<h3 class="success">Check out Updated Patient here: </h3> 
-                                    <a href="/html/getData/patient.html">Get Patient</a>`;
+            finalMsg.innerHTML += `<h3 class="success">Check out Updated Patient here: 
+                                    <a href="/html/getData/patient.html">Get Patient</a></h3>`;
         })
         }
     })
@@ -313,8 +317,7 @@ if(deletePatientBtn != null){
 
                 //if error occurs
                 if(!response.ok){
-                    finalMsg.innerHTML = `<h2 class="failure">Error occured during deletion with status code: ${response.status}<br>
-                                    The Patient you are trying to delete is being diagnos by doctors or in infirmary</h2>`;
+                    finalMsg.innerHTML = `<h2 class="failure">The Patient you are trying to delete is being diagnos by doctors or in HealthCare Center</h2>`;
                     return;
                 }
                 

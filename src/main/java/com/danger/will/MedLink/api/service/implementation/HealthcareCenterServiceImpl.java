@@ -3,6 +3,7 @@ package com.danger.will.MedLink.api.service.implementation;
 import java.util.ArrayList;
 import java.util.List;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
@@ -12,26 +13,24 @@ import com.danger.will.MedLink.api.repository.HealthcareCenterRepository;
 import com.danger.will.MedLink.api.service.services.HealthcareCenterService;
 
 @Service
+@RequiredArgsConstructor
 public class HealthcareCenterServiceImpl implements HealthcareCenterService{
 
-    HealthcareCenterRepository healthcareCenterRepository;
-    HealthcareCenterEntity healthcareCenterEntity = new HealthcareCenterEntity();
-    HealthcareCenterModel healthcareCenterModel = new HealthcareCenterModel();
+    private final HealthcareCenterRepository healthcareCenterRepository;
 
-    HealthcareCenterServiceImpl(HealthcareCenterRepository healthcareCenterRepository){
-        this.healthcareCenterRepository = healthcareCenterRepository;
-    }
 
     @Override
-    public HealthcareCenterModel addHealthcareCenter(HealthcareCenterModel healthcareCenterModel) {
+    public long addHealthcareCenter(HealthcareCenterModel healthcareCenterModel) {
+        HealthcareCenterEntity healthcareCenterEntity = new HealthcareCenterEntity();
         BeanUtils.copyProperties(healthcareCenterModel, healthcareCenterEntity);
-        healthcareCenterRepository.save(healthcareCenterEntity);
-        return healthcareCenterModel;
+        HealthcareCenterEntity save = healthcareCenterRepository.save(healthcareCenterEntity);
+        return save.getId();
     }
 
     @Override
     public HealthcareCenterModel getHealthcareCenterById(long id) {
-        healthcareCenterEntity = healthcareCenterRepository.findById(id)
+        HealthcareCenterModel healthcareCenterModel = new HealthcareCenterModel();
+        HealthcareCenterEntity healthcareCenterEntity = healthcareCenterRepository.findById(id)
                                            .orElseThrow(()->new RuntimeException("Record not found"));
         
         BeanUtils.copyProperties(healthcareCenterEntity, healthcareCenterModel);
@@ -53,14 +52,12 @@ public class HealthcareCenterServiceImpl implements HealthcareCenterService{
     }
 
     @Override
-    public HealthcareCenterModel updateHealthcareCenter(long id, HealthcareCenterModel healthcareCenterModel) {
-        healthcareCenterEntity = healthcareCenterRepository.findById(id)
+    public void updateHealthcareCenter(long id, HealthcareCenterModel healthcareCenterModel) {
+        HealthcareCenterEntity healthcareCenterEntity = healthcareCenterRepository.findById(id)
                                            .orElseThrow(()->new RuntimeException("Record not found"));
 
         BeanUtils.copyProperties(healthcareCenterModel, healthcareCenterEntity);
         healthcareCenterRepository.save(healthcareCenterEntity);
-
-        return healthcareCenterModel;
     }
 
     @Override

@@ -2,12 +2,7 @@ package com.danger.will.MedLink.api.entity;
 
 import java.time.LocalDate;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.Data;
 
 @Data
@@ -26,10 +21,7 @@ public class PatientEntity {
     private String gender;
     private String contactNumber;
 
-    // {
-    //     "username":"pritam",
-    //     "dateOfBirth":"2026-03-17",
-    //     "gender":"male",
-    //     "contactNumber":"928992397"
-    // }
+    @ManyToOne
+    @JoinColumn(name = "healthcare_center_id")
+    private HealthcareCenterEntity healthcareCenter;
 }

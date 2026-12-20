@@ -19,29 +19,20 @@ public class ReferralEntity {
 
     @ManyToOne
     @JoinColumn(name = "patientId")
-    private PatientEntity patient;          //foreign key
+    private PatientEntity patient;
 
     @ManyToOne
     @JoinColumn(name = "healthcareCenterId")
-    private HealthcareCenterEntity healthcareCenter;     //where the patient coming from
+    private HealthcareCenterEntity healthcareCenter;
 
     @ManyToOne
     @JoinColumn(name = "referringDoctorId")
-    private DoctorEntity referringDoctor;  //doctor who referred
+    private DoctorEntity referringDoctor;
 
     @ManyToOne
     @JoinColumn(name = "receivingDoctorId")
-    private DoctorEntity receivingDoctor;         //doctor assigned to it
+    private DoctorEntity receivingDoctor;
 
     private String diagnosis;
     private String status;
 }
-
-// {
-//         "patientId":1,
-//         "healthcareCenterId":3,
-//         "referringDoctorId":1,
-//         "receivingDoctorId":2,
-//         "diagnosis":"going to die soon",
-//         "status":"checked"
-//     }

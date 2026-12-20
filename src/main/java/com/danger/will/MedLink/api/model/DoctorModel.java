@@ -11,12 +11,3 @@ public class DoctorModel {
     private String role;
     private Long healthcareCenterId;
 }
-
-// {
-//     "id":"2005",
-//     "name":"vishal",
-//     "username":"dangerArmy",
-//     "password":"12345",
-//     "role":"doctor",
-//     "healthcareCenterId":"001"
-// }

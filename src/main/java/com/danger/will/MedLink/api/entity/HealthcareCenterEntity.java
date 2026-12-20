@@ -19,10 +19,3 @@ public class HealthcareCenterEntity {
     private String type;
     private String address;
 }
-
-// {
-//     "id":4,
-//     "name":"more hospital",
-//     "type":"hospital",
-//     "address":"lakhmapur"
-// }

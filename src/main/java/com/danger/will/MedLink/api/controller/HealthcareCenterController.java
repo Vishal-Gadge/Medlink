@@ -26,7 +26,7 @@ public class HealthcareCenterController {
     }
 
     @PostMapping("/add")
-    public HealthcareCenterModel addHealthcareCenter(@RequestBody HealthcareCenterModel healthcareCenterModel){
+    public long addHealthcareCenter(@RequestBody HealthcareCenterModel healthcareCenterModel){
         return healthcareCenterService.addHealthcareCenter(healthcareCenterModel);
     }
 
@@ -41,8 +41,8 @@ public class HealthcareCenterController {
     }
 
     @PutMapping("/update/{id}")
-    public HealthcareCenterModel updateHealthcareCenter(@PathVariable long id , @RequestBody HealthcareCenterModel healthcareCenterModel){
-        return healthcareCenterService.updateHealthcareCenter(id, healthcareCenterModel);
+    public void updateHealthcareCenter(@PathVariable long id , @RequestBody HealthcareCenterModel healthcareCenterModel){
+        healthcareCenterService.updateHealthcareCenter(id, healthcareCenterModel);
     }
 
     @DeleteMapping("/delete/{id}")

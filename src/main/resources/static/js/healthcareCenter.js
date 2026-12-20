@@ -1,4 +1,3 @@
-import { isValidName } from "./utility.js";
 const baseUrl = "/api/healthcareCenter";
 
 
@@ -19,22 +18,22 @@ addBtn.addEventListener("click" , async (evt)=>{
     if(!healthcareCenter.name.trim() || !healthcareCenter.type.trim() || !healthcareCenter.address.trim()){
         addRes.innerHTML = `<h2 class="failure">HealthcareCenter cannot be added as fields are empty</h2>`;
         return;
-    }else if(!isValidName(healthcareCenter.name)){
-        addRes.innerHTML = `<h2 class="failure">Name should not contain numbers or special characters</h2>`;
-        return;
     }
-
-    let response = await fetch(baseUrl+"/add" , {
+    
+    const response = await fetch(baseUrl+"/add" , {
         method:"POST", 
         headers:{"Content-Type":"application/json"},
         body:JSON.stringify(healthcareCenter)
     })
 
     if(!response.ok){
-        addRes.innerHTML = `<h2 class="failure">Error has occurred with status code: ${response.status}</h2>`;
+        addRes.innerHTML = `<h2 class="failure">Healthcare center was not added, kindly check details</h2>`;
         return;
     }
-    addRes.innerHTML = `<h2 class="success">HealthcareCenter by name: ${healthcareCenter.name} has been added</h2>`;
+
+    const result = await response.json();
+    console.log(result);
+    addRes.innerHTML = `<h2 class="success">Healthcare center has been added with id: ${result}</h2>`;
 })
 }
 
@@ -65,7 +64,7 @@ getAllBtn.addEventListener("click", async(evt) => {
                             <th>Id</th>
                             <th>Name</th>
                             <th>Type</th>
-                            <th>Address Id</th>
+                            <th>Address</th>
                         </tr>`
 
     result.forEach(element => {        
@@ -107,8 +106,7 @@ if(getIdBtn != null){
                 let result = await response.json();
 
                 if(!response.ok){
-                    getRes.innerHTML = `<h3 class="failure">Error occured with status code: ${response.status} 
-                                        or id was not found</h3>`;
+                    getRes.innerHTML = `<h3 class="failure">Healthcare Center was not found</h3>`;
                     return;
                 }
 
@@ -155,7 +153,7 @@ if(validateBtn != null){
 
         //if input empty
         if(!centerId || !centerName.trim()){
-            updateRes.innerHTML = `<h2 class="failure">Cannot Update HealthcareCenter without entering Credentials</h2>`;
+            updateRes.innerHTML = `<h2 class="failure">Enter the details first</h2>`;
             return;
         }
 
@@ -170,7 +168,7 @@ if(validateBtn != null){
         }
 
         //if valid credentials
-        updateContainer.innerHTML = `<h3 class="success">Now Enter Details which you want to Update for HealthcareCenter Id: ${centerId}</h3>`;
+        updateContainer.innerHTML = `<h2 class="success">Now Enter Details which you want to Update for HealthcareCenter Id: ${centerId}</h2>`;
         updateRes.innerHTML = `
         <form id="healthcareCenterForm">
             <input type="text" placeholder="Name" id="name"><br>
@@ -211,9 +209,6 @@ if(validateBtn != null){
        
                         finalMsg.innerHTML = `<h2 class="failure">Kindly Enter Details to update</h2>`;
                         return;
-            }else if(!isValidName(updatedHealthcareCenter.name)){
-                    finalMsg.innerHTML = `<h2 class="failure">Name should not contain numbers or special characters</h2>`;
-                    return;                
             }
 
             //update data if all clear
@@ -226,15 +221,15 @@ if(validateBtn != null){
             //checking if all is well sended
             //if error occured
             if(!response.ok){
-                finalMsg.innerHTML = `<h2 class="failure">Error occured with status code: ${response.status} while updating HealthcareCenter!</h2>`;
+                finalMsg.innerHTML = `<h2 class="failure">HealthCare center was not updated</h2>`;
                 return;
             }
 
             //if updated successfully
             finalMsg.innerHTML = `<h2 class="success">HealthcareCenter has been updated Successfully :) </h2><br>`;
 
-            finalMsg.innerHTML += `<h3 class="success">Check out Updated HealthcareCenter here: </h3> 
-                                    <a href="/html/getData/healthcareCenter.html">Get HealthcareCenter</a>`;
+            finalMsg.innerHTML += `<h3 class="success">Check out Updated HealthcareCenter here:  
+                                    <a href="/html/getData/healthcareCenter.html">Get HealthcareCenter</a></h3>`;
         })
         }
     })
@@ -317,8 +312,7 @@ if(deleteHealthcareCenterBtn != null){
 
                 //if error occurs
                 if(!response.ok){
-                    finalMsg.innerHTML = `<h2 class="failure">Error occured during deletion with status code: ${response.status}<br>
-                                    The HealthcareCenter you are trying to delete is being used by patients or doctors</h2>`;
+                    finalMsg.innerHTML = `<h2 class="failure">The HealthcareCenter you are trying to delete is being used by patients or doctors</h2>`;
                     return;
                 }
                 

@@ -43,13 +43,13 @@ public class DoctorController {
     }
 
     @PostMapping("/add")
-    public String addDoctor(@RequestBody DoctorModel doctorModel){
-        return doctorService.addDoctor(doctorModel).getName()+" record has been added ";
+    public long addDoctor(@RequestBody DoctorModel doctorModel){
+        return doctorService.addDoctor(doctorModel);
     }
 
     @PutMapping("/update/{id}")
-    public DoctorModel updateDoctor(@PathVariable long id , @RequestBody DoctorModel doctorModel){
-        return doctorService.updateDoctor(id, doctorModel);
+    public void updateDoctor(@PathVariable long id , @RequestBody DoctorModel doctorModel){
+        doctorService.updateDoctor(id, doctorModel);
     }
 
     @DeleteMapping("/delete/{id}")

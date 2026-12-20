@@ -3,6 +3,8 @@ package com.danger.will.MedLink.api.service.implementation;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.danger.will.MedLink.api.entity.HealthcareCenterEntity;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
@@ -16,63 +18,53 @@ import com.danger.will.MedLink.api.repository.ReferralRepository;
 import com.danger.will.MedLink.api.service.services.ReferralService;
 
 @Service
+@RequiredArgsConstructor
 public class ReferralServiceImpl implements ReferralService{
 
-    ReferralRepository referralRepository;
-    PatientRepository patientRepository;
-    DoctorRepository doctorRepository;
-    HealthcareCenterRepository healthcareCenterRepository;
-    
-    ReferralModel tempReferralModel = new ReferralModel();
-    ReferralEntity referralEntity = new ReferralEntity();
-
-    ReferralServiceImpl(ReferralRepository referralRepository,
-                        PatientRepository patientRepository,
-                        DoctorRepository doctorRepository,
-                        HealthcareCenterRepository healthcareCenterRepository){
-
-        this.referralRepository = referralRepository;
-        this.patientRepository = patientRepository;
-        this.doctorRepository = doctorRepository;
-        this.healthcareCenterRepository = healthcareCenterRepository;
-    }
-
+    private final ReferralRepository referralRepository;
+    private final PatientRepository patientRepository;
+    private final DoctorRepository doctorRepository;
+    private final HealthcareCenterRepository healthcareCenterRepository;
 
     @Override
-    public ReferralModel addReferral(ReferralModel referralModel) {
-        //copying id, diagnosis , status
-        BeanUtils.copyProperties(referralModel, referralEntity);
+    public long addReferral(ReferralModel referralModel) {
+        //if both are same doctors
+        if(referralModel.getReceivingDoctorId() == referralModel.getReferringDoctorId()){
+            throw new RuntimeException("Referring Doctor and Receiving doctor both are same");
+        }
 
-        //manually adding patient entity in patient field of referral entity
+        ReferralEntity referralEntity = new ReferralEntity();
+
         referralEntity.setPatient(patientRepository.findById(referralModel.getPatientId())
-                                                   .orElseThrow(()->new RuntimeException(
-                                                        "Patient not found for given patient id")));
+                .orElseThrow(()->new RuntimeException("Patient not found for given patient id")));
 
-        //manually adding healthcareCenter entity in healthcareCenter field of referral entity
         referralEntity.setHealthcareCenter(healthcareCenterRepository.findById(referralModel.getHealthcareCenterId())
-                                                     .orElseThrow(()->new RuntimeException(
-                                                        "HealthcareCenter not found for given healthcareCenter id"))); 
+                .orElseThrow(()->new RuntimeException("HealthcareCenter not found for given healthcareCenter id")));
 
-        //adding referring doctor
         referralEntity.setReferringDoctor(doctorRepository.findById(referralModel.getReferringDoctorId())
-                                                          .orElseThrow(()->new RuntimeException(
-                                                            "Referring doctor not found for given referring doctor id")));
+                .orElseThrow(()->new RuntimeException("Referring doctor not found for given referring doctor id")));
         
-        //adding receiving doctor
         referralEntity.setReceivingDoctor(doctorRepository.findById(referralModel.getReceivingDoctorId())
-                                                          .orElseThrow(()->new RuntimeException(
-                                                            "Referring doctor not found for given receiving doctor id")));
+                .orElseThrow(()->new RuntimeException("Receiving doctor not found for given receiving doctor id")));
 
-        //save
-        referralRepository.save(referralEntity);
-                    
-        return referralModel;
+        //did receiving doctor works in that facility
+        long facilityId = referralEntity.getReceivingDoctor().getHealthcareCenter().getId();
+        if(facilityId != referralModel.getHealthcareCenterId()){
+            throw new RuntimeException("The Doctor didn't work in that Healthcare center");
+        }
+
+        referralEntity.setStatus("Pending"); //default
+        referralEntity.setDiagnosis(referralModel.getDiagnosis());
+        ReferralEntity save = referralRepository.save(referralEntity);
+
+        return save.getId();
     }
 
     @Override
     public ReferralModel getReferralById(long id) {
+        ReferralModel tempReferralModel = new ReferralModel();
         //finding referral
-        referralEntity = referralRepository.findById(id)
+        ReferralEntity referralEntity = referralRepository.findById(id)
                                             .orElseThrow(()->new RuntimeException(
                                                 "Referral not found for given referral id"));
 
@@ -84,7 +76,6 @@ public class ReferralServiceImpl implements ReferralService{
         long patientId = patientEntity.getId();
         tempReferralModel.setPatientId(patientId);
 
-        //short but complex
         //manually adding healthcareCenter id to referral model's field HealthcareCenterId
         tempReferralModel.setHealthcareCenterId(referralEntity.getHealthcareCenter().getId());
 
@@ -125,49 +116,19 @@ public class ReferralServiceImpl implements ReferralService{
     @Override
     public String updateReferralStatus(long id, String status) {
         //getting the particular entity of input id
-        referralEntity =  referralRepository.findById(id)
-                                            .orElseThrow(()->new RuntimeException(
+        ReferralEntity referralEntity =  referralRepository.findById(id).orElseThrow(()->new RuntimeException(
                                                 "Referral for given id not found"));
+
+        //if already completed
+        if(referralEntity.getStatus().equals("Completed")){
+            throw new RuntimeException("Referral has been completed and patient has been diagnosed");
+        }
 
         //updating status only
         referralEntity.setStatus(status);
 
         referralRepository.save(referralEntity);
         return "Status of Referral id: "+id+" has been changed to: "+referralEntity.getStatus();
-    }
-
-    @Override
-    public ReferralModel updateReferral(long id , ReferralModel referralModel){
-        referralEntity = referralRepository.findById(id)
-                                            .orElseThrow(()->new RuntimeException(
-                                                "Referral not found for given id"));
-
-        //copying properties
-        BeanUtils.copyProperties(referralModel, referralEntity);
-
-        //manually adding patient
-        referralEntity.setPatient(patientRepository.findById(referralModel.getPatientId())
-                                                    .orElseThrow(()->new RuntimeException(
-                                                        "Referral not found for given id")));
-
-        //manually adding healthcareCenter
-        referralEntity.setHealthcareCenter(healthcareCenterRepository.findById(referralModel.getHealthcareCenterId())
-                                                     .orElseThrow(()->new RuntimeException(
-                                                        "Referral not found for given id")));
-
-        //manually adding referring doctor
-        referralEntity.setReferringDoctor(doctorRepository.findById(referralModel.getReferringDoctorId())
-                                                          .orElseThrow(()->new RuntimeException(
-                                                            "Referral not found for given id")));
-
-        //manually adding receiving doctor
-        referralEntity.setReceivingDoctor(doctorRepository.findById(referralModel.getReceivingDoctorId())
-                                                          .orElseThrow(()->new RuntimeException(
-                                                            "Referral not found for given id")));
-
-        referralRepository.save(referralEntity);
-
-        return referralModel;
     }
 
     @Override
@@ -179,5 +140,4 @@ public class ReferralServiceImpl implements ReferralService{
             return false;
         }
     }
-    
 }

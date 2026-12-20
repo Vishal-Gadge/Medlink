@@ -26,7 +26,7 @@ public class PatientController {
     }
 
     @PostMapping("/add")
-    public PatientModel addPatient(@RequestBody PatientModel patientModel){
+    public long addPatient(@RequestBody PatientModel patientModel){
         return patientService.addPatient(patientModel);
     }
 
@@ -41,8 +41,8 @@ public class PatientController {
     }
 
     @PutMapping("/update/{id}")
-    public PatientModel updatePatient(@PathVariable long id , @RequestBody PatientModel patientModel){
-        return patientService.updatePatient(id, patientModel);
+    public void updatePatient(@PathVariable long id , @RequestBody PatientModel patientModel){
+        patientService.updatePatient(id, patientModel);
     }
 
     @DeleteMapping("/delete/{id}")

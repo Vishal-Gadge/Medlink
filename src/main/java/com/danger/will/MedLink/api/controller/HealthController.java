@@ -5,10 +5,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-public class PingCheckController {
+public class HealthController {
 
     @GetMapping("/ping")
     public ResponseEntity<String> ping(){
-        return ResponseEntity.ok("health ok✅");
+        return ResponseEntity.ok("health ok");
     }
 }

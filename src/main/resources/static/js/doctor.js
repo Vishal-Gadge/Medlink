@@ -1,4 +1,3 @@
-import { isValidName } from "./utility.js";
 const baseUrl = "/api/doctor";
 
 //adding doctor to database
@@ -21,9 +20,6 @@ addBtn.addEventListener("click" , async (evt)=>{
         !doctor.role.trim() || !doctor.healthcareCenterId){
         addRes.innerHTML = `<h2 class="failure">Doctor cannot be added as fields are empty</h2>`;
         return;
-    }else if(!isValidName(doctor.name)){
-        addRes.innerHTML = `<h2 class="failure">Name should not contain numbers or special characters</h2>`;
-        return;
     }
 
     let response = await fetch(baseUrl+"/add" , {
@@ -33,10 +29,11 @@ addBtn.addEventListener("click" , async (evt)=>{
     })
 
     if(!response.ok){
-        addRes.innerHTML = `<br><h2 class="failure">Error has occurred with status code: ${response.status}</h2>`;
+        addRes.innerHTML = `<br><h2 class="failure">Doctor was not added, Kindly check details</h2>`;
         return;
     }
-    addRes.innerHTML = `<h2 class="success">Doctor by name: ${doctor.name} has been added</h2>`;
+    const result = await response.json();
+    addRes.innerHTML = `<h2 class="success">Doctor has been added with id: ${result}</h2>`;
 })}
 
 
@@ -102,8 +99,7 @@ if(getIdBtn != null){
                 let result = await response.json();
 
                 if(!response.ok){
-                    getRes.innerHTML = `<h3 class="failure">Error occured with status code: ${response.status} 
-                                        or id was not found</h3>`;
+                    getRes.innerHTML = `<h3 class="failure">Doctor not found for that id</h3>`;
                     return;
                 }
 
@@ -155,7 +151,7 @@ if(validateBtn != null){
 
         //if credentials dosen't match
         if(result.id != docId || result.password !== docPass || result.username !== docName){
-            updateRes.innerHTML = `<h2 class="failure">Doctor Id , Username or Password is wrong! Please try again</h2>`;
+            updateRes.innerHTML = `<h2 class="failure">Credentials doesn't match or Doctor not found</h2>`;
             return;
         }
 
@@ -204,9 +200,6 @@ if(validateBtn != null){
        
                         finalMsg.innerHTML = `<h2 class="failure">Kindly Enter Details to update</h2>`;
                         return;
-            }else if(!isValidName(updatedDoctor.name)){
-                addRes.innerHTML = `<h2 class="failure">Name should not contain numbers or special characters</h2>`;
-                return;
             }
 
             //send data if all clear
@@ -219,15 +212,15 @@ if(validateBtn != null){
             //checking if all is well sended
             //if error occured
             if(!response.ok){
-                finalMsg.innerHTML = `<h2 class="failure">Error occured with status code: ${response.status} while updating Doctor!</h2>`;
+                finalMsg.innerHTML = `<h2 class="failure">Sorry Doctor info was not updated</h2>`;
                 return;
             }
 
             //if updated successfully
             finalMsg.innerHTML = `<h2 class="success">Doctor has been updated Successfully :) </h2><br>`;
 
-            finalMsg.innerHTML += `<h3 class="success">Check out Updated Doctor here: </h3> 
-                                    <a href="/html/getData/doctor.html">Get Doctor</a>`;
+            finalMsg.innerHTML += `<h3 class="success">Check out Updated Doctor here: 
+                                    <a href="/html/getData/doctor.html">Get Doctor</a></h3>`;
         })
         }
     })
@@ -314,8 +307,7 @@ if(deleteDoctorBtn != null){
 
                 //if error occurs
                 if(!response.ok){
-                    finalMsg.innerHTML = `<h2 class="failure">Error occured during deletion with status code: ${response.status}<br>
-                                    The Doctor you are trying to delete is trying to diagnos patients or is in referral</h2>`;
+                    finalMsg.innerHTML = `<h2 class="failure">The Doctor you are trying to delete is diagnosing some patients</h2>`;
                     return;
                 }
                 

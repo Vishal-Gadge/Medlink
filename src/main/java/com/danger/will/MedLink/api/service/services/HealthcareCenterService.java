@@ -6,10 +6,10 @@ import com.danger.will.MedLink.api.model.HealthcareCenterModel;
 
 public interface HealthcareCenterService {
     
-    HealthcareCenterModel addHealthcareCenter(HealthcareCenterModel healthcareCenterModel);
+    long addHealthcareCenter(HealthcareCenterModel healthcareCenterModel);
     HealthcareCenterModel getHealthcareCenterById(long id);
     List<HealthcareCenterModel> getAllFacilities();
-    HealthcareCenterModel updateHealthcareCenter(long id , HealthcareCenterModel healthcareCenterModel);
+    void updateHealthcareCenter(long id , HealthcareCenterModel healthcareCenterModel);
     Boolean deleteHealthcareCenter(long id);
     
 }

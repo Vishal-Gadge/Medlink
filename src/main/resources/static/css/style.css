@@ -10,7 +10,7 @@ body {
     background-color: #81d6d6;
     color: #333;
     padding: 20px;
-    height: 100vh;
+    min-height: 100vh;
 }
 
 
@@ -48,19 +48,19 @@ body {
 }
 
 .readDoctor {
-    background: url("/images/readDoctor.jpg") no-repeat center/cover;
+    background: #095757 url("/images/readDoctor.jpg") no-repeat center/cover;
 }
 
 .readHealthcareCenter {
-    background: url("/images/readHealthcareCenter.jpg") no-repeat center/cover;
+    background:#095757 url("/images/readHealthcareCenter.jpg") no-repeat center/cover;
 }
 
 .readPatient {
-    background: url("/images/readPatient.jpg") no-repeat center/cover;
+    background: #095757 url("/images/readPatient.jpg") no-repeat center/cover;
 }
 
 .readReferral {
-    background: url("/images/readReferral.jpg") no-repeat center/cover;
+    background: #095757 url("/images/readReferral.jpg") no-repeat center/cover;
 }
 
 
@@ -225,7 +225,7 @@ tr:hover {
 
 /* Links inside messages */
 a {
-    color: #0b6e6e;
+    color: deepskyblue;
     text-decoration: none;
     font-weight: bold;
 }
@@ -238,6 +238,7 @@ a:hover {
     color: white;
     background-color:#095757 ;
     padding: 5px;
+    text-align: center;
 }
 
 .failure {

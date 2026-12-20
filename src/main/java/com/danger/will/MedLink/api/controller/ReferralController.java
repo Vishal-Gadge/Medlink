@@ -26,7 +26,7 @@ public class ReferralController {
     }
 
     @PostMapping("/add")
-    public ReferralModel addReferral(@RequestBody ReferralModel referralModel){
+    public long addReferral(@RequestBody ReferralModel referralModel){
         return referralService.addReferral(referralModel);
     }
 
@@ -40,14 +40,9 @@ public class ReferralController {
         return referralService.getAllReferrals();
     }
 
-    @PutMapping("/update/{id}/{msg}")
-    public String updateReferralStatus(@PathVariable long id , @PathVariable String msg){
-        return referralService.updateReferralStatus(id, msg);
-    }
-
-    @PutMapping("/update/{id}")
-    public ReferralModel updateReferral(@PathVariable long id , @RequestBody ReferralModel referralModel){
-        return referralService.updateReferral(id, referralModel);
+    @PutMapping("/update/{id}/{status}")
+    public String updateReferralStatus(@PathVariable long id , @PathVariable String status){
+        return referralService.updateReferralStatus(id, status);
     }
 
     @DeleteMapping("/delete/{id}")
